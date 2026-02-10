@@ -10,7 +10,27 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, \Laravel\Sanctum\HasApiTokens;
+
+    public function workspaces()
+    {
+        return $this->hasMany(Workspace::class, 'owner_id');
+    }
+
+    public function joinedWorkspaces()
+    {
+        return $this->belongsToMany(Workspace::class, 'workspace_user')->withPivot('role');
+    }
+
+    public function teams()
+    {
+        return $this->belongsToMany(Team::class)->withPivot('role');
+    }
+
+    public function channels()
+    {
+        return $this->belongsToMany(Channel::class);
+    }
 
     /**
      * The attributes that are mass assignable.
